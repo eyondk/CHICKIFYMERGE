@@ -11,9 +11,13 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
 from pathlib import Path
-import os
 from unittest import result
 import logging
+import dj_database_url
+from decouple import config
+import psycopg2
+from dotenv import load_dotenv
+import os
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -40,6 +44,8 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'rest_framework',
+    'corsheaders',
     'Chickweb'
 ]
 
@@ -51,7 +57,25 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'corsheaders.middleware.CorsMiddleware',
+    'django.middleware.common.CommonMiddleware',
 ]
+# In dev: allow your Vite dev server
+CORS_ALLOWED_ORIGINS = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+]
+CSRF_TRUSTED_ORIGINS = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+]
+
+REST_FRAMEWORK = {
+    # If you’re using Supabase Auth on the frontend, verify JWTs here (optional)
+    # "DEFAULT_AUTHENTICATION_CLASSES": ["app.authentication.SupabaseJWTAuthentication"],
+    "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.AllowAny"],  # change later
+}
+
 
 ROOT_URLCONF = 'CHICKIFY.urls'
 
@@ -78,19 +102,31 @@ WSGI_APPLICATION = 'CHICKIFY.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
+load_dotenv(BASE_DIR / ".env") 
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
-    }
     # 'default': {
-    #     'ENGINE': 'django.db.backends.postgresql',
-    #     'NAME': 'SubaBarangay',
-    #     'USER': 'postgres',
-    #     'PASSWORD': 'yron312',
-    #     'HOST': 'localhost',
-    #     'PORT': '5432'
+    #     'ENGINE': 'django.db.backends.sqlite3',
+    #     'NAME': BASE_DIR / 'db.sqlite3',
     # }
+    'default': {
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': 'postgres',
+        'USER': 'postgres.nepspjqhaznzssakdnic',
+        'PASSWORD': 'chickifytest1',
+        'HOST': 'aws-0-ap-southeast-1.pooler.supabase.com',
+        'PORT': '6543',
+        "OPTIONS": {
+            # Supabase requires TLS
+            "sslmode": "require",
+        },
+        # keeps connections open for performance
+        "CONN_MAX_AGE": 600
+    }
+    # "default": dj_database_url.parse(
+    #     os.getenv("DATABASE_URL"),
+    #     conn_max_age=600,
+    #     ssl_require=True
+    # )
 }
 
 
