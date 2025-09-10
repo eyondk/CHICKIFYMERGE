@@ -16,5 +16,11 @@ urlpatterns = [
     #USER
     path("api/users/list/", views.users_list, name="users-list"),
     path("api/users/stats/", views.users_stats, name="users-stats"),
-    
+    #DISCOUNT
+    path("api/discounts/create/", views.create_discount, name="discount-create"),
+    path("api/discounts/list/", views.discount_list, name="discount-list"),
+    path("api/discounts/update/<int:disc_id>/", views.update_discount, name="discount-update"),
+    path("api/discounts/archive/<int:disc_id>/", views.archive_discount, name="discount-archive"),
+    path("api/discounts/eligible/", views.eligible_products_for_discount, name="eligible_products_for_discount"),
+    path("api/discounts/create_apply/", views.create_discount_and_apply, name="create_discount_and_apply"),
 ]
